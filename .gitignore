@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+.conda/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# R
+.Rhistory
+.RData
+.Rproj.user/
+
+# Environment / secrets
+.env
+*.env
+
+# Data (kept local, not in git)
+data/
+*.csv
+*.tsv
+*.csv.gz
+*.tsv.gz
+*.h5
+*.h5ad
+*.hdf5
+*.parquet
+*.feather
+*.rds
+*.RData
+*.pkl
+*.pickle
+*.npy
+*.npz
+*.xlsx
+*.xls
+*.zip
+*.tar.gz
+*.gz
+
+# Model artifacts
+models/
+*.pt
+*.pth
+*.ckpt
+*.joblib
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
