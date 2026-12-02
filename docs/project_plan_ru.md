@@ -53,5 +53,5 @@
 4. Перенос в scRNA и CosMx — вариант A, `results/A/transfer_*.csv`.
 5. Spatial-интерпретация — вариант C, `results/C/`.
 6. Разбор провалов и упаковка — `reports/`.
-7. Опционально: внешняя валидация GSE206285 (series matrix 77 МБ, RAW 1,1 ГБ) и GSE92415
+7. ✓ Сделано (results/external). Внешняя валидация GSE206285 (series matrix 77 МБ, RAW 1,1 ГБ) и GSE92415
    (series matrix 26 МБ, RAW 417 МБ).

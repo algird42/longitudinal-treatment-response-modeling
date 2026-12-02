@@ -11,6 +11,7 @@ rule all:
         f"{R}/A/transfer_cosmx.csv",
         f"{R}/B/baseline_response_auc.csv",
         f"{R}/C/niche_vs_mes.csv",
+        f"{R}/external/external_validation.csv",
 
 rule ingest_bulk:
     input: config["data"]["bulk_series_matrix"], config["data"]["bulk_soft"]
@@ -42,3 +43,10 @@ rule variant_C:
     input: f"{R}/A/cosmx_fov_scores.csv", f"{D}/cosmx_cells.parquet"
     output: f"{R}/C/niche_vs_mes.csv"
     shell: "python workflow/scripts/06_variant_C_niches.py"
+
+rule external_validation:
+    input: f"{D}/final_models.pkl", config["data"]["external"]["gpl13158_annot"],
+           config["data"]["external"]["gse206285_matrix"], config["data"]["external"]["gse206285_extra"],
+           config["data"]["external"]["gse92415_matrix"]
+    output: f"{R}/external/external_validation.csv"
+    shell: "python workflow/scripts/07_external_validation.py"

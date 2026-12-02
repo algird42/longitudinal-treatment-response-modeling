@@ -90,7 +90,7 @@ largely a composition readout (`cosmx_score_vs_composition.csv`).
 
 Molecular inflammation at baseline separates responders better than endoscopic MES, but a
 transcriptome-wide model learns nothing reliable from 40 patients. Four pre-specified predictors were
-tested, so the 0.80 needs replication (GSE206285 and GSE92415 are the next step). At W52 (19 patients)
+tested, so the 0.80 needed replication (done below on GSE206285 and GSE92415). At W52 (19 patients)
 nothing is distinguishable from chance. Mennillo et al. ran GSEA on this cohort, so their signature is not
 an independent test here.
 
@@ -107,6 +107,35 @@ suggests a sampling or archive effect; HC vs UC contrasts on CosMx are not inter
 
 ![Niche maps](results/C/fig_niche_maps.png)
 
+### External validation on two independent trials (GSE206285, GSE92415)
+
+All models were frozen on GSE73661 and applied unchanged (same GPL13158 HG-U133 Plus PM platform family
+for both cohorts; 95% of the rank-score genes present). Neither cohort publishes the endoscopic subscore
+per sample, so the endpoints are total Mayo (which includes clinical subscores), histology neutrophil
+grades, faecal calprotectin, CRP and clinical response. Patient-cluster bootstrap 95% CIs.
+
+| Cohort / endpoint | Rank score | Panel-restricted score | S100A8 | Neutrophil set |
+| --- | --- | --- | --- | --- |
+| UNIFI (GSE206285), total Mayo, C-index, n = 550 | 0.63 (0.60–0.66) | 0.63 | 0.64 | 0.63 |
+| UNIFI, epithelial neutrophils (0–3), C-index, n = 493 | 0.73 (0.70–0.77) | 0.74 | 0.74 | 0.75 |
+| UNIFI, UC vs healthy, AUC | 0.99 | 0.99 | 0.99 | 0.97 |
+| PURSUIT (GSE92415), total Mayo W0+W6, C-index, n = 162 | 0.73 (0.68–0.77) | 0.72 | 0.72 | 0.72 |
+| PURSUIT, Δscore vs ΔMayo W0→W6, Spearman, n = 65 | 0.27 (0.01–0.51) | 0.28 | 0.33 | 0.20 |
+
+The score transfers to new trials, new drugs and new labs without retraining, and it again does not beat
+S100A8 or a fixed neutrophil marker set. It tracks epithelial (not lamina propria) neutrophil infiltration.
+
+**Replication of B (W0 → response).** In UNIFI the W0 score predicts week-8 mucosal healing equally well in
+the ustekinumab arm (AUC 0.72, 0.65–0.79, 56/358 healed) and in the **placebo** arm (0.75, 0.64–0.84,
+27/184). Baseline total Mayo gives 0.67–0.68. In a logistic model on the ustekinumab arm the score stays
+significant after adjusting for baseline Mayo, prior anti-TNF exposure and log calprotectin
+(OR 0.56 per SD, 0.38–0.81, p = 0.002). In PURSUIT the golimumab arm gives 0.65 (0.49–0.79, 32/59) and
+placebo 0.56 (n = 28). So the B result replicates in direction and size, but **it is prognostic, not
+drug-specific**: lower molecular inflammation at baseline means a better chance of healing on any arm,
+including placebo. It cannot be used to choose between drugs.
+
+![External](results/external/fig_external.png)
+
 ## What I would conclude
 
 * A bulk severity score for UC is easy to get to C-index ~0.8, and **so is S100A8**. The value of a
@@ -114,6 +143,9 @@ suggests a sampling or archive effect; HC vs UC contrasts on CosMx are not inter
   cell type (scRNA) or of genes (CosMx) where single neutrophil genes do not.
 * Train for the target platform: the panel-restricted score loses nothing on bulk and transfers.
 * Severity scores partly encode "on treatment". Any use as a response biomarker must adjust for visit.
+* The score transfers to two independent trials unchanged (C-index 0.63–0.73 against total Mayo). Its
+  baseline value predicts healing as well under placebo as under ustekinumab: a prognostic marker of
+  inflammatory burden, not a predictor of which drug works.
 * Spatial data are useful for explaining the score (composition), not for validating it (11 patients).
 
 ## Repository layout
@@ -122,9 +154,9 @@ suggests a sampling or archive effect; HC vs UC contrasts on CosMx are not inter
 config/config.yaml           paths, seeds, CV and score settings, pre-specified baselines
 src/ucscore/                 parsing, pseudo-bulk, scores (rank, k-TSP, elastic net), CV, metrics
 workflow/Snakefile           end-to-end pipeline
-workflow/scripts/            01 ingest bulk · 02 ingest scRNA/CosMx · 03 A bulk · 04 A transfer · 05 B · 06 C
+workflow/scripts/            01 ingest bulk · 02 ingest scRNA/CosMx · 03 A bulk · 04 A transfer · 05 B · 06 C · 07 external
 tests/                       unit tests (scores, leakage, metrics) and metadata schema checks
-results/{A,B,C}/             aggregated tables (CSV) and figures; no expression data
+results/{A,B,C,external}/    aggregated tables (CSV) and figures; no expression data
 docs/decisions/              ADRs: endpoint, patient splits, panel restriction, transfer criterion, stack
 docs/                        data description, project plan (RU)
 reports/                     results summary (RU)
@@ -140,12 +172,13 @@ snakemake -s workflow/Snakefile -c 4
 pytest
 ```
 
-Runtime on 4 cores: about 6 minutes end to end (`snakemake -F`), mostly the repeated CV and the permutation test in B.
+Runtime on 4 cores: about 15 minutes end to end (`snakemake -F`), mostly the repeated CV and the permutation test in B.
 
 ## Limitations
 
-* One bulk training cohort; "drug shift" is within one lab and one array type. External validation on
-  GSE206285 (ustekinumab, 77 MB series matrix) and GSE92415 (golimumab, 26 MB) is the planned next step.
+* One bulk training cohort. External cohorts have no per-sample endoscopic subscore, so external
+  severity validation uses total Mayo and histology, which caps the attainable C-index.
+* All three bulk cohorts are Affymetrix; transfer to RNA-seq bulk is untested.
 * Processed GEO matrices are used (RMA, log2); CEL files are not re-processed (ADR 0005).
 * scRNA: 9 UC biopsies, 4 severe, neutrophils lost. CosMx: 11 UC patients, one slide.
 * CosMx responders and non-responders differ in prior anti-TNF exposure (6/6 NR vs 2/5 R, Mennillo

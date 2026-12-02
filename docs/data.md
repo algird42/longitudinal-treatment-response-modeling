@@ -22,12 +22,18 @@ Nothing in `data/` is tracked. The pipeline expects:
   `Fine_annotation_3` (29 labels, ~20% "unassigned"), MES per FOV in `Endoscopic_severity`.
   932 of the 1000 panel genes are measured on GPL6244.
 
-## Optional external cohorts (not yet downloaded)
+## External validation cohorts (downloaded 2026-12-02)
 
-| Accession | Drug | Series matrix | RAW (CEL) |
-| --- | --- | --- | --- |
-| GSE206285 | ustekinumab (UNIFI) | 77 MB | 1.1 GB |
-| GSE92415 | golimumab (PURSUIT) | 26 MB | 417 MB |
+| Accession | Drug | File | Size | Samples |
+| --- | --- | --- | --- | --- |
+| GSE206285 | ustekinumab (UNIFI) | `GSE206285_bulk/GSE206285_series_matrix.txt.gz` + `GSE206285_additional_sample_metadata.tsv.gz` | 77 MB | 568 (550 UC, 18 HC), W0 |
+| GSE92415 | golimumab (PURSUIT) | `GSE92415_bulk/GSE92415_series_matrix.txt.gz` | 26 MB | 183 (162 UC from 97 patients, W0 and W6; 21 HC) |
+| GPL13158 | platform annotation | `platforms/GPL13158.annot.gz` | 7.9 MB | SHA-256 d9eddd65…b0d0 |
+
+Probes are collapsed to genes by maximum mean expression (21,117 genes). Neither cohort has a
+per-sample endoscopic subscore: severity endpoints are total Mayo, histology neutrophil grades
+(UNIFI), faecal calprotectin and CRP; response endpoints are W8 mucosal healing (UNIFI) and
+W6 clinical response (PURSUIT). RAW CEL files (1.1 GB and 417 MB) were not downloaded.
 
 ## scRNA (GSE250487): severity label per sample
 

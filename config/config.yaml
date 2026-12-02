@@ -5,6 +5,11 @@ data:
   scrna_h5ad: data/big/scrna.h5ad            # GSE250487_biopsy_RNA.h5ad (gunzipped)
   cosmx_h5ad: data/big/cosmx.h5ad            # 23_8_6_CosMx_longitudinal.h5ad
   derived: data/derived
+  external:                                  # independent validation cohorts (GPL13158)
+    gpl13158_annot: data/raw/platforms/GPL13158.annot.gz
+    gse206285_matrix: data/raw/GSE206285_bulk/GSE206285_series_matrix.txt.gz
+    gse206285_extra: data/raw/GSE206285_bulk/GSE206285_additional_sample_metadata.tsv.gz
+    gse92415_matrix: data/raw/GSE92415_bulk/GSE92415_series_matrix.txt.gz
 
 results: results
 
