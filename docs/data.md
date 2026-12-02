@@ -28,3 +28,42 @@ Nothing in `data/` is tracked. The pipeline expects:
 | --- | --- | --- | --- |
 | GSE206285 | ustekinumab (UNIFI) | 77 MB | 1.1 GB |
 | GSE92415 | golimumab (PURSUIT) | 26 MB | 417 MB |
+
+## scRNA (GSE250487): severity label per sample
+
+Yes: `obs['Endoscopic_Severity_V1']` is constant within each biopsy (`CoLabs_sample`). 21 biopsies from
+12 people: 8 HC biopsies (HS1–HS4), 13 UC biopsies from 8 patients (HS5–HS8 on 5-ASA, HS9–HS12 on
+vedolizumab; left and/or right colon). UC: 9 biopsies `Severity_0_1`, 4 `Severity_2_3`
+(HS5-L, HS6-L, HS6-R, HS11-L). The label is binary only; numeric MES per patient is in Supplementary
+Table 1 below.
+
+## CosMx patient covariates (Mennillo 2024, Supplementary Table 1)
+
+Transcribed from `Mennillo_2024_supplementary_information.pdf`. "VDZ (mo)" is the duration of
+vedolizumab therapy. Patients in brackets are the same person as in the scRNA/CyTOF cohorts.
+
+| Patient | Age (y) | Sex | Disease duration (y) | VDZ (mo) | Prior anti-TNF | Montreal | MES (table) | Responder | Biopsies on CosMx |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| HS32 | 20–29 | F | 2 | 4 | No | E2 | pre 2; post 0 | Yes | pre, post |
+| HS34 (= HS27) | 30–39 | F | 1 | 6 | No | E1 | pre 2; post 0 | Yes | pre, post |
+| HS36 | 40–49 | M | 3 | 2 | Yes | E2 | pre 3; post 0 | Yes | pre, post |
+| HS38 (= HS9) | 50–59 | M | 25 | 7 | Yes | E3 | pre 2; post 0 | Yes | pre, post |
+| HS44 | 30–39 | F | 2 | 2 | No | E1 | pre 1 | Yes | pre |
+| HS45 | 40–49 | M | 14 | 19 | Yes | E2 | pre 1; post 3 | No | pre, post |
+| HS46 | 40–49 | n/a | 21 | 2 | Yes | E2 | pre 3; post 3 | No | pre |
+| HS47 | 30–39 | M | 11 | 5 | Yes | E2 | post 3 | No | post |
+| HS48 | 70–79 | M | 8 | 6 | Yes | E3 | pre 2; post 2 | No | post |
+| HS49 | 30–39 | F | 2 | 3 | Yes | E2 | pre 2; post 3 | No | pre, post |
+| HS50 | 20–29 | M | 0 | 5 | Yes | E2 | pre 2; post 2 | No | pre, post |
+
+Controls on CosMx: HS31, HS33, HS37 (= HS16, HS14, HS13 of the remission cohort), HS39–HS43; age/sex only.
+
+Consequences for the analysis:
+* **Prior anti-TNF exposure is confounded with response**: all 6 non-responders vs 2 of 5 responders
+  (authors: p = 0.001). Any R vs NR contrast on CosMx (variant C) can equally reflect anti-TNF-refractory
+  disease.
+* Patient-level MES in the table can differ from FOV-level MES in the object (e.g. HS45 pre: table 1,
+  FOVs labelled Mayo0; HS32 pre: table 2, FOVs Mayo1–2). FOV labels are what we use; the difference is
+  itself evidence of within-biopsy heterogeneity and label noise.
+* Age, sex, disease extent are available for adjustment but with 11 patients cannot be modelled; they
+  are reported, not adjusted for.

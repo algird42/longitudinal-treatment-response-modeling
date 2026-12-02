@@ -148,4 +148,6 @@ Runtime on 4 cores: about 6 minutes end to end (`snakemake -F`), mostly the repe
   GSE206285 (ustekinumab, 77 MB series matrix) and GSE92415 (golimumab, 26 MB) is the planned next step.
 * Processed GEO matrices are used (RMA, log2); CEL files are not re-processed (ADR 0005).
 * scRNA: 9 UC biopsies, 4 severe, neutrophils lost. CosMx: 11 UC patients, one slide.
+* CosMx responders and non-responders differ in prior anti-TNF exposure (6/6 NR vs 2/5 R, Mennillo
+  Suppl. Table 1, transcribed in `docs/data.md`), so R vs NR contrasts in C are confounded.
 * MES is a noisy label; histology (Geboes) and UCEIS are not available in the public metadata.
