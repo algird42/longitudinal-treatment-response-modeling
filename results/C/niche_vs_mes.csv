@@ -1,0 +1,9 @@
+niche,mean_frac_HC,mean_frac_UC_mes0,mean_frac_UC_mes3,rho_mes,rho_lo,rho_hi,mixed_beta_per_mes,mixed_p
+N3: 04-IEC_CT_coloncyte + 13-IEC_crypt_base_MHCIIhi,0.04377,0.1459,0.01594,-0.535,-0.6865,-0.3361,-0.06278,0.0007759
+N2: 01-IEC_crypt_base + 08_27_IEC_colonocyte,0.02571,0.296,0.1084,-0.3996,-0.6555,-0.0405,-0.06931,0.0002113
+N0: 08_27_IEC_colonocyte + 10_19-B_cells,0.2584,0.01368,0.001156,-0.302,-0.5495,-0.05627,-0.004413,0.0412
+N6: 01A-Muscularis mucosae and myofibroblast + 1B-Fibroblast,0.007839,0.06544,0.007244,-0.1271,-0.4918,0.2568,-0.0203,0.001435
+N7: 10_19-B_cells + 05-MNP_NOS,0.02874,0.06803,0.03039,0.1298,-0.2868,0.5517,-0.01221,0.2696
+N4: 03_26-IgA_plasma_cell + 1B-Fibroblast,0.1756,0.2406,0.4197,0.2806,-0.205,0.6714,0.04539,0.03058
+N1: 06-Cytotoxic_NK + 07-T_cells,0.4595,0.1701,0.3349,0.3111,-0.07072,0.7178,0.07994,0.004378
+N5: 13-IEC_crypt_base_MHCIIhi + 04-IEC_CT_coloncyte,0.0004333,0.000223,0.0823,0.5341,0.2037,0.7519,0.03675,0.001255

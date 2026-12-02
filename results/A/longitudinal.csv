@@ -1,0 +1,6 @@
+learner,n_pairs,n_patients,rho_delta,rho_delta_lo,rho_delta_hi,within_patient_beta,within_patient_p,between_patient_beta
+rank_score,99,67,0.4232,0.2353,0.5713,0.5228,1.074e-11,0.7968
+ktsp,99,67,0.5506,0.3816,0.6828,0.69,2.746e-23,0.7188
+enet,99,67,0.6796,0.5415,0.7766,0.7936,7.564e-36,0.7692
+neutrophil_markers,99,67,0.2255,0.03531,0.3962,0.4226,9.226e-07,0.7527
+gene_S100A8,99,67,0.4758,0.3063,0.6184,0.6114,1.08e-17,0.8114

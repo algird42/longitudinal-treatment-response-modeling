@@ -1,0 +1,16 @@
+endpoint,predictor,n,n_responders,auc,auc_lo,auc_hi,perm_p,direction
+VDZ_early (W6/W12),w0_mes,40,9,0.5287,0.3438,0.7316,,lower=responder
+VDZ_early (W6/W12),severity_score_A,40,9,0.7993,0.6309,0.9346,,lower=responder
+VDZ_early (W6/W12),neutrophil_markers,40,9,0.7993,0.6367,0.9279,,lower=responder
+VDZ_early (W6/W12),mennillo_responder_minus_nr,40,9,0.7419,0.5412,0.9032,,higher=responder
+VDZ_early (W6/W12),data_driven_L2_logistic_top50 (nested LOO),40,9,0.4982,0.2758,0.7086,0.3831,model
+VDZ_late (W52),w0_mes,19,13,0.4423,0.1987,0.6944,,lower=responder
+VDZ_late (W52),severity_score_A,19,13,0.5641,0.2917,0.8530,,lower=responder
+VDZ_late (W52),neutrophil_markers,19,13,0.6154,0.3142,0.8750,,lower=responder
+VDZ_late (W52),mennillo_responder_minus_nr,19,13,0.6154,0.3333,0.8667,,higher=responder
+VDZ_late (W52),data_driven_L2_logistic_top50 (nested LOO),19,13,0.6154,0.2436,1.0000,0.1592,model
+IFX_early (W4-6),w0_mes,23,8,0.5583,0.3929,0.7500,,lower=responder
+IFX_early (W4-6),severity_score_A,23,8,0.6750,0.4375,0.8929,,lower=responder
+IFX_early (W4-6),neutrophil_markers,23,8,0.6833,0.4083,0.9222,,lower=responder
+IFX_early (W4-6),mennillo_responder_minus_nr,23,8,0.7167,0.4417,0.9314,,higher=responder
+IFX_early (W4-6),data_driven_L2_logistic_top50 (nested LOO),23,8,0.8417,0.6568,0.9846,0.0249,model

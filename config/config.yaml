@@ -1,0 +1,37 @@
+# Paths are relative to the repository root. Data live outside Git (see .gitignore).
+data:
+  bulk_series_matrix: data/raw/GSE73661_bulk/GSE73661_series_matrix.txt.gz
+  bulk_soft: data/raw/GSE73661_bulk/GSE73661_family.soft.gz
+  scrna_h5ad: data/big/scrna.h5ad            # GSE250487_biopsy_RNA.h5ad (gunzipped)
+  cosmx_h5ad: data/big/cosmx.h5ad            # 23_8_6_CosMx_longitudinal.h5ad
+  derived: data/derived
+
+results: results
+
+seed: 20261202
+
+cv:
+  n_splits: 5
+  n_repeats: 10          # repeated patient-grouped CV
+  bootstrap: 2000        # patient-level bootstrap for CIs
+
+score:
+  n_up: 50               # genes positively associated with MES (singscore-like)
+  n_down: 50             # genes negatively associated with MES
+  ktsp_k: 7              # number of disjoint top-scoring pairs
+  ktsp_candidates: 300
+  enet_candidates: 1000
+
+# Pre-specified single-gene and marker baselines (chosen before looking at results)
+baselines:
+  single_genes: [S100A8, CXCL8, LCN2, CHI3L1]
+  neutrophil_markers: [FCGR3B, CXCR2, CSF3R, FPR1, FPR2, CXCR1, MNDA, PROK2, AQP9, S100A12]
+
+# Success criterion for transfer, fixed in docs/decisions/0004-transfer-success.md
+transfer:
+  max_cindex_drop: 0.05
+
+cosmx:
+  um_per_px: 0.12028
+  niche_k_neighbors: 15
+  n_niches: 8

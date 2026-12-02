@@ -63,3 +63,9 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Aggregated results (tables of metrics/scores, no expression data) are tracked
+!results/**/*.csv
+
+# Snakemake
+.snakemake/

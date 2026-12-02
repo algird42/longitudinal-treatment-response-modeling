@@ -1,0 +1,9 @@
+niche,rho_with_A_score,lo,hi
+N3: 04-IEC_CT_coloncyte + 13-IEC_crypt_base_MHCIIhi,-0.6430,-0.7965,-0.4594
+N2: 01-IEC_crypt_base + 08_27_IEC_colonocyte,-0.5282,-0.7826,-0.2089
+N0: 08_27_IEC_colonocyte + 10_19-B_cells,-0.3209,-0.6092,0.0335
+N6: 01A-Muscularis mucosae and myofibroblast + 1B-Fibroblast,0.1316,-0.2562,0.4468
+N4: 03_26-IgA_plasma_cell + 1B-Fibroblast,0.1629,-0.2108,0.5820
+N5: 13-IEC_crypt_base_MHCIIhi + 04-IEC_CT_coloncyte,0.2601,-0.1783,0.5716
+N7: 10_19-B_cells + 05-MNP_NOS,0.3663,-0.0845,0.6501
+N1: 06-Cytotoxic_NK + 07-T_cells,0.4067,-0.0983,0.7852

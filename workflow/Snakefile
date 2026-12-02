@@ -1,0 +1,44 @@
+# Run from the repository root:  snakemake -s workflow/Snakefile -c 4
+# Data are expected under data/ (see config/config.yaml and docs/data.md); they are not in Git.
+configfile: "config/config.yaml"
+
+D = config["data"]["derived"]
+R = config["results"]
+
+rule all:
+    input:
+        f"{R}/A/cv_metrics.csv",
+        f"{R}/A/transfer_cosmx.csv",
+        f"{R}/B/baseline_response_auc.csv",
+        f"{R}/C/niche_vs_mes.csv",
+
+rule ingest_bulk:
+    input: config["data"]["bulk_series_matrix"], config["data"]["bulk_soft"]
+    output: f"{D}/bulk_expr.parquet", f"{D}/bulk_samples.parquet"
+    shell: "python workflow/scripts/01_ingest_bulk.py"
+
+rule ingest_sc_spatial:
+    input: config["data"]["scrna_h5ad"], config["data"]["cosmx_h5ad"]
+    output: f"{D}/scrna_pb_counts.parquet", f"{D}/cosmx_pb_counts.parquet", f"{D}/cosmx_cells.parquet",
+            f"{D}/cosmx_fov.parquet"
+    shell: "python workflow/scripts/02_ingest_sc_spatial.py"
+
+rule variant_A_bulk:
+    input: f"{D}/bulk_expr.parquet", f"{D}/cosmx_pb_counts.parquet", f"{D}/scrna_pb_counts.parquet"
+    output: f"{R}/A/cv_metrics.csv", f"{R}/A/oof_scores.csv", f"{D}/final_models.pkl"
+    shell: "python workflow/scripts/03_variant_A_bulk.py"
+
+rule variant_A_transfer:
+    input: f"{D}/final_models.pkl", f"{R}/A/cv_metrics.csv"
+    output: f"{R}/A/transfer_cosmx.csv", f"{R}/A/transfer_scrna.csv", f"{R}/A/cosmx_fov_scores.csv"
+    shell: "python workflow/scripts/04_variant_A_transfer.py"
+
+rule variant_B:
+    input: f"{R}/A/oof_scores.csv"
+    output: f"{R}/B/baseline_response_auc.csv"
+    shell: "python workflow/scripts/05_variant_B_baseline_response.py"
+
+rule variant_C:
+    input: f"{R}/A/cosmx_fov_scores.csv", f"{D}/cosmx_cells.parquet"
+    output: f"{R}/C/niche_vs_mes.csv"
+    shell: "python workflow/scripts/06_variant_C_niches.py"

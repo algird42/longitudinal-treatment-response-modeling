@@ -1,0 +1,11 @@
+,mean,mean,count,count
+response,NR,R,NR,R
+niche,,,,
+N0: 08_27_IEC_colonocyte + 10_19-B_cells,-0.0015,-0.0038,3,4
+N1: 06-Cytotoxic_NK + 07-T_cells,-0.0095,-0.1704,3,4
+N2: 01-IEC_crypt_base + 08_27_IEC_colonocyte,0.0950,0.1787,3,4
+N3: 04-IEC_CT_coloncyte + 13-IEC_crypt_base_MHCIIhi,-0.3306,0.0775,3,4
+N4: 03_26-IgA_plasma_cell + 1B-Fibroblast,0.2125,-0.0801,3,4
+N5: 13-IEC_crypt_base_MHCIIhi + 04-IEC_CT_coloncyte,0.0047,-0.0968,3,4
+N6: 01A-Muscularis mucosae and myofibroblast + 1B-Fibroblast,0.0031,0.0580,3,4
+N7: 10_19-B_cells + 05-MNP_NOS,0.0262,0.0369,3,4

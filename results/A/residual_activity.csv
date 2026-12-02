@@ -1,0 +1,4 @@
+learner,controls_median,mes0_post_median,mes1_post_median,mes23_median,n_controls,n_mes0_post,p_mes0_vs_controls,auc_mes0_vs_controls
+rank_score,-0.4724,-0.4045,-0.3752,-0.0392,12,16,0.005741,0.8125
+ktsp,0,0.01429,0.06429,0.9857,12,16,0.05443,0.6927
+enet,0.968,0.8601,1.416,2.614,12,16,0.7628,0.5365

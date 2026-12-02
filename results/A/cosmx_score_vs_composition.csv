@@ -1,0 +1,9 @@
+predictor,rho_with_rank_score_panel,rho_with_mes
+05F-MNP_monocyte_neutrophil,0.3207,0.1255
+05G-MNP_activated,0.5199,0.2884
+01C_24_activated_fibroblast,0.1180,-0.1189
+11_22-IgG_plasma_cell,0.6642,0.6618
+13-IEC_crypt_base_MHCIIhi,0.0475,0.4449
+01-IEC_crypt_base,-0.5769,-0.3608
+R2: score ~ 6 key cell-type fractions,0.7688,
+R2: score ~ MES,0.3177,
