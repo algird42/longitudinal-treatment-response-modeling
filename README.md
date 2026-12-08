@@ -1,13 +1,59 @@
-# Where does a UC severity score break? Bulk → single-cell → spatial transportability under vedolizumab
+# Where does a UC severity score break?
 
-Portfolio project. I build a molecular score of endoscopic severity in ulcerative colitis (UC) from colonic
-biopsies and test, as honestly as the public data allow, **where it stops working**: on another drug, on
-single-cell pseudo-bulk, on a 1000-gene spatial panel, and against trivial baselines. Two secondary analyses
-ask whether the pre-treatment biopsy predicts response to vedolizumab (B) and which spatial niches carry the
-score (C).
+**Bulk → single-cell → spatial transportability of a molecular severity score for ulcerative colitis, with external validation in two clinical trials**
 
-Plan in Russian: [`docs/project_plan_ru.md`](docs/project_plan_ru.md) · results summary in Russian:
-[`reports/summary_ru.md`](reports/summary_ru.md) · design decisions: [`docs/decisions/`](docs/decisions/)
+![Python 3.11](https://img.shields.io/badge/python-3.11-3776AB?logo=python&logoColor=white)
+![Snakemake](https://img.shields.io/badge/workflow-Snakemake-039475)
+![Data: public GEO / figshare](https://img.shields.io/badge/data-public%20GEO%20%2F%20figshare-lightgrey)
+
+Molecular scores of disease activity usually look excellent on the cohort they were trained on and quietly
+fail elsewhere. This project builds a transcriptomic score of **endoscopic severity in ulcerative colitis (UC)**
+from colonic biopsies and then asks, with pre-registered criteria, **where it stops working**: on another drug,
+on single-cell pseudo-bulk, on a 1000-gene spatial panel, on independent clinical trials, and against trivial
+one-gene baselines. Two secondary analyses ask whether the pre-treatment biopsy predicts response to
+vedolizumab and which spatial niches carry the score.
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Question** | Does a biopsy-based UC severity score transfer across drugs, platforms and cohorts, and is it better than a single inflammatory gene? |
+| **Training data** | GSE73661: 166 longitudinal UC biopsies from 67 patients (vedolizumab, infliximab, placebo), Mayo endoscopic subscore (MES 0–3) per biopsy |
+| **Transfer targets** | scRNA-seq pseudo-bulk (GSE250487, 21 biopsies), CosMx 1000-plex spatial (73 FOVs, 26 biopsies), two independent trials: UNIFI / ustekinumab (GSE206285, n = 568) and PURSUIT / golimumab (GSE92415, n = 183) |
+| **Models** | Rank-based gene-set score, k-TSP gene pairs, elastic net (all genes and spatial-panel genes), vs fixed baselines (S100A8, CXCL8, neutrophil marker set) |
+| **Evaluation** | Patient-grouped repeated CV, gene selection inside folds, ordinal C-index, patient-cluster bootstrap CIs, mixed models for within-patient change, permutation tests, transfer criterion fixed in advance (ADR 0004) |
+| **Stack** | Python (pandas, scikit-learn, statsmodels, scanpy, squidpy), Snakemake, pytest, ruff; one command reproduces all tables and figures |
+
+## Key findings
+
+1. **A learned score is not more accurate than one gene on its own platform.** On bulk arrays the learned
+   scores reach an ordinal C-index of 0.76–0.83 against MES; S100A8 alone reaches 0.80.
+2. **Its value is robustness.** When neutrophils are lost (scRNA) or marker genes are missing (CosMx panel),
+   CXCL8 and the neutrophil marker set collapse to C-index 0.44–0.56, while a score trained on panel genes
+   from the start keeps 0.83 on CosMx, within the pre-registered 0.05 loss.
+3. **Drug shift is not where it breaks.** Training on vedolizumab and testing on infliximab costs the rank
+   score nothing (C-index 0.86).
+4. **It follows the patient over time, but partly encodes treatment.** Change in score tracks change in MES
+   within patients (Spearman up to 0.68), yet at the same MES post-treatment biopsies score lower, so part
+   of the signal is "treated mucosa" rather than severity.
+5. **It transfers to two independent trials without retraining** (C-index 0.63–0.73 against total Mayo,
+   0.73–0.75 against epithelial neutrophil grade), and again does not beat S100A8.
+6. **Baseline score predicts mucosal healing, but it is prognostic, not drug-specific.** In UNIFI the week-0
+   score predicts week-8 healing as well under placebo (AUC 0.75) as under ustekinumab (0.72), and stays
+   significant after adjusting for baseline Mayo, prior anti-TNF and calprotectin (OR 0.56 per SD, p = 0.002).
+   It can flag inflammatory burden, not choose a drug.
+7. **Spatial data explain the score rather than validate it.** On CosMx, 77% of the score variance is
+   explained by six cell-type fractions, against 32% by MES.
+
+![Transfer of the bulk-trained score to scRNA pseudo-bulk and CosMx FOVs](results/A/fig_transfer.png)
+
+## Documentation
+
+* Design decisions (ADRs): [`docs/decisions/`](docs/decisions/): endpoint, patient-grouped splits, panel
+  restriction, transfer success criterion, stack
+* Data sources, checksums and what was verified in each file: [`docs/data.md`](docs/data.md)
+* Project plan and results summary (in Russian): [`docs/project_plan_ru.md`](docs/project_plan_ru.md),
+  [`reports/summary_ru.md`](reports/summary_ru.md)
 
 ## Data
 
@@ -19,7 +65,7 @@ Plan in Russian: [`docs/project_plan_ru.md`](docs/project_plan_ru.md) · results
 
 Data are not in Git. See [`docs/data.md`](docs/data.md) for files, checksums and how to place them.
 
-## Main results
+## Detailed results
 
 All validation is grouped by patient; gene selection happens inside folds; 95% CIs resample patients.
 Full tables are in `results/`.
@@ -135,18 +181,6 @@ drug-specific**: lower molecular inflammation at baseline means a better chance 
 including placebo. It cannot be used to choose between drugs.
 
 ![External](results/external/fig_external.png)
-
-## What I would conclude
-
-* A bulk severity score for UC is easy to get to C-index ~0.8, and **so is S100A8**. The value of a
-  multi-gene score is not discrimination on its own platform but robustness: it survives the loss of a
-  cell type (scRNA) or of genes (CosMx) where single neutrophil genes do not.
-* Train for the target platform: the panel-restricted score loses nothing on bulk and transfers.
-* Severity scores partly encode "on treatment". Any use as a response biomarker must adjust for visit.
-* The score transfers to two independent trials unchanged (C-index 0.63–0.73 against total Mayo). Its
-  baseline value predicts healing as well under placebo as under ustekinumab: a prognostic marker of
-  inflammatory burden, not a predictor of which drug works.
-* Spatial data are useful for explaining the score (composition), not for validating it (11 patients).
 
 ## Repository layout
 
