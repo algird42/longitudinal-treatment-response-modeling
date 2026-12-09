@@ -8,5 +8,9 @@ A score transfers to a new cohort/platform if
 2. its C-index on the target is not lower than the best pre-specified baseline (single genes
    S100A8, CXCL8, LCN2, CHI3L1; neutrophil marker set).
 
-With 11 UC patients on CosMx and 9 on scRNA, confidence intervals are wide; a transfer can be
+With 11 UC patients on CosMx and 8 UC patients on scRNA (13 UC biopsies: 9 `Severity_0_1`,
+4 `Severity_2_3`; plus 8 control biopsies), confidence intervals are wide; a transfer can be
 "not refuted" rather than "demonstrated". Reports say which.
+
+Correction (2026-12-09): the scRNA cohort size was first written as "9" (the number of `Severity_0_1`
+biopsies); the criterion itself is unchanged. Counts follow `results/A/scrna_sample_scores.csv`.

@@ -1,52 +1,117 @@
 # Run from the repository root:  snakemake -s workflow/Snakefile -c 4
 # Data are expected under data/ (see config/config.yaml and docs/data.md); they are not in Git.
+#
+# Every rule lists everything its script reads (data, config, the script itself and the ucscore modules it
+# imports) and everything it writes. A plain run therefore rebuilds any deleted derived file with the rule
+# that produces it, and then everything downstream of it.
 configfile: "config/config.yaml"
 
 D = config["data"]["derived"]
 R = config["results"]
+X = config["data"]["external"]
+CFG = "config/config.yaml"
 
-rule all:
-    input:
-        f"{R}/A/cv_metrics.csv",
-        f"{R}/A/transfer_cosmx.csv",
-        f"{R}/B/baseline_response_auc.csv",
-        f"{R}/C/niche_vs_mes.csv",
-        f"{R}/external/external_validation.csv",
+
+def code(script, *modules):
+    """Script + config + the ucscore modules it imports (__init__ and config are imported by every script)."""
+    return [f"workflow/scripts/{script}", CFG, "src/ucscore/__init__.py", "src/ucscore/config.py",
+            *[f"src/ucscore/{m}.py" for m in modules]]
+
+
+# Only the bulk training cohort: enough for the data-dependent tests (tests/test_bulk_metadata.py).
+rule bulk_data:
+    input: f"{D}/bulk_expr.parquet", f"{D}/bulk_samples.parquet"
+
 
 rule ingest_bulk:
-    input: config["data"]["bulk_series_matrix"], config["data"]["bulk_soft"]
+    input:
+        config["data"]["bulk_series_matrix"], config["data"]["bulk_soft"],
+        code("01_ingest_bulk.py", "bulk"),
     output: f"{D}/bulk_expr.parquet", f"{D}/bulk_samples.parquet"
     shell: "python workflow/scripts/01_ingest_bulk.py"
 
+
 rule ingest_sc_spatial:
-    input: config["data"]["scrna_h5ad"], config["data"]["cosmx_h5ad"]
-    output: f"{D}/scrna_pb_counts.parquet", f"{D}/cosmx_pb_counts.parquet", f"{D}/cosmx_cells.parquet",
-            f"{D}/cosmx_fov.parquet"
+    input:
+        config["data"]["scrna_h5ad"], config["data"]["cosmx_h5ad"],
+        code("02_ingest_sc_spatial.py", "pseudobulk"),
+    output:
+        f"{D}/scrna_pb_counts.parquet", f"{D}/scrna_pb_samples.parquet", f"{D}/scrna_composition.parquet",
+        f"{D}/scrna_pb_celltype_counts.parquet",
+        f"{D}/cosmx_pb_counts.parquet", f"{D}/cosmx_fov.parquet", f"{D}/cosmx_cells.parquet",
+        f"{D}/cosmx_pb_celltype_counts.parquet",
     shell: "python workflow/scripts/02_ingest_sc_spatial.py"
 
+
 rule variant_A_bulk:
-    input: f"{D}/bulk_expr.parquet", f"{D}/cosmx_pb_counts.parquet", f"{D}/scrna_pb_counts.parquet"
-    output: f"{R}/A/cv_metrics.csv", f"{R}/A/oof_scores.csv", f"{D}/final_models.pkl"
+    input:
+        f"{D}/bulk_expr.parquet", f"{D}/bulk_samples.parquet",
+        f"{D}/cosmx_pb_counts.parquet", f"{D}/scrna_pb_counts.parquet",
+        code("03_variant_A_bulk.py", "cv", "metrics", "scores"),
+    output:
+        f"{R}/A/cv_metrics.csv", f"{R}/A/drug_shift.csv", f"{R}/A/visit_confound.csv",
+        f"{R}/A/longitudinal.csv", f"{R}/A/residual_activity.csv", f"{R}/A/final_models.json",
+        f"{R}/A/oof_scores.csv", f"{R}/A/control_scores.csv",
+        f"{R}/A/fig_cv_cindex.png", f"{R}/A/fig_score_by_mes.png", f"{R}/A/fig_longitudinal.png",
+        f"{D}/final_models.pkl",
     shell: "python workflow/scripts/03_variant_A_bulk.py"
 
+
 rule variant_A_transfer:
-    input: f"{D}/final_models.pkl", f"{R}/A/cv_metrics.csv"
-    output: f"{R}/A/transfer_cosmx.csv", f"{R}/A/transfer_scrna.csv", f"{R}/A/cosmx_fov_scores.csv"
+    input:
+        f"{D}/final_models.pkl", f"{R}/A/cv_metrics.csv",
+        f"{D}/scrna_pb_counts.parquet", f"{D}/scrna_pb_samples.parquet",
+        f"{D}/cosmx_pb_counts.parquet", f"{D}/cosmx_fov.parquet",
+        f"{D}/cosmx_pb_celltype_counts.parquet", f"{D}/cosmx_cells.parquet",
+        code("04_variant_A_transfer.py", "metrics", "pseudobulk", "scores"),
+    output:
+        f"{R}/A/transfer_scrna.csv", f"{R}/A/scrna_sample_scores.csv",
+        f"{R}/A/transfer_cosmx.csv", f"{R}/A/cosmx_fov_scores.csv", f"{R}/A/transfer_cosmx_pairs.csv",
+        f"{R}/A/cosmx_score_gene_celltype.csv", f"{R}/A/cosmx_score_vs_composition.csv",
+        f"{R}/A/fig_transfer.png",
     shell: "python workflow/scripts/04_variant_A_transfer.py"
 
+
 rule variant_B:
-    input: f"{R}/A/oof_scores.csv"
-    output: f"{R}/B/baseline_response_auc.csv"
+    input:
+        f"{D}/bulk_expr.parquet", f"{D}/bulk_samples.parquet", f"{R}/A/oof_scores.csv",
+        code("05_variant_B_baseline_response.py", "scores"),
+    output:
+        f"{R}/B/baseline_response_auc.csv", f"{R}/B/patient_table.csv", f"{R}/B/null_auc_range.csv",
+        f"{R}/B/fig_baseline_auc.png",
     shell: "python workflow/scripts/05_variant_B_baseline_response.py"
 
+
 rule variant_C:
-    input: f"{R}/A/cosmx_fov_scores.csv", f"{D}/cosmx_cells.parquet"
-    output: f"{R}/C/niche_vs_mes.csv"
+    input:
+        f"{D}/cosmx_cells.parquet", f"{D}/cosmx_fov.parquet", f"{R}/A/cosmx_fov_scores.csv",
+        code("06_variant_C_niches.py", "metrics"),
+    output:
+        f"{R}/C/niche_profiles.csv", f"{R}/C/fov_niche_fractions.csv", f"{R}/C/niche_vs_mes.csv",
+        f"{R}/C/niche_change_pre_post_by_response.csv", f"{R}/C/niche_change_per_patient.csv",
+        f"{R}/C/niche_vs_A_score.csv",
+        f"{R}/C/fig_niche_profiles.png", f"{R}/C/fig_niche_vs_mes.png", f"{R}/C/fig_niche_change.png",
+        f"{R}/C/fig_niche_maps.png",
     shell: "python workflow/scripts/06_variant_C_niches.py"
 
+
 rule external_validation:
-    input: f"{D}/final_models.pkl", config["data"]["external"]["gpl13158_annot"],
-           config["data"]["external"]["gse206285_matrix"], config["data"]["external"]["gse206285_extra"],
-           config["data"]["external"]["gse92415_matrix"]
-    output: f"{R}/external/external_validation.csv"
+    input:
+        f"{D}/final_models.pkl",
+        X["gpl13158_annot"], X["gse206285_matrix"], X["gse206285_extra"], X["gse92415_matrix"],
+        code("07_external_validation.py", "geo", "metrics", "scores"),
+    output:
+        f"{R}/external/external_validation.csv", f"{R}/external/gene_coverage.csv",
+        f"{R}/external/gse206285_mh8_adjusted_logit.csv", f"{R}/external/gse206285_scores.csv",
+        f"{R}/external/gse92415_scores.csv", f"{R}/external/fig_external.png",
     shell: "python workflow/scripts/07_external_validation.py"
+
+
+# Default target: every file of every rule, so a plain `snakemake` run also restores a deleted intermediate
+# (Snakemake otherwise skips a missing intermediate when the files built from it are present and newer).
+rule all:
+    default_target: True
+    input:
+        rules.ingest_bulk.output, rules.ingest_sc_spatial.output, rules.variant_A_bulk.output,
+        rules.variant_A_transfer.output, rules.variant_B.output, rules.variant_C.output,
+        rules.external_validation.output,

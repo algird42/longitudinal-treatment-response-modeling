@@ -8,7 +8,7 @@
 
 Molecular scores of disease activity usually look excellent on the cohort they were trained on and quietly
 fail elsewhere. This project builds a transcriptomic score of **endoscopic severity in ulcerative colitis (UC)**
-from colonic biopsies and then asks, with pre-registered criteria, **where it stops working**: on another drug,
+from colonic biopsies and then asks, with criteria pre-specified in ADR 0004, **where it stops working**: on another drug,
 on single-cell pseudo-bulk, on a 1000-gene spatial panel, on independent clinical trials, and against trivial
 one-gene baselines. Two secondary analyses ask whether the pre-treatment biopsy predicts response to
 vedolizumab and which spatial niches carry the score.
@@ -30,7 +30,7 @@ vedolizumab and which spatial niches carry the score.
    scores reach an ordinal C-index of 0.76–0.83 against MES; S100A8 alone reaches 0.80.
 2. **Its value is robustness.** When neutrophils are lost (scRNA) or marker genes are missing (CosMx panel),
    CXCL8 and the neutrophil marker set collapse to C-index 0.44–0.56, while a score trained on panel genes
-   from the start keeps 0.83 on CosMx, within the pre-registered 0.05 loss.
+   from the start keeps 0.83 on CosMx, within the 0.05 loss pre-specified in ADR 0004.
 3. **Drug shift is not where it breaks.** Training on vedolizumab and testing on infliximab costs the rank
    score nothing (C-index 0.86).
 4. **It follows the patient over time, but partly encodes treatment.** Change in score tracks change in MES
@@ -115,7 +115,7 @@ At the same MES, post-treatment biopsies score lower than baseline biopsies (clu
 
 Neutrophil-based baselines collapse on scRNA, where cryopreservation lost the granulocytes, and on CosMx,
 where most markers are not on the panel. Training the score on panel genes from the start (ADR 0003)
-keeps the CosMx loss within the pre-registered 0.05 (ADR 0004). scRNA has only 4 severe biopsies, so its
+keeps the CosMx loss within the 0.05 pre-specified in ADR 0004. scRNA has only 4 severe biopsies, so its
 intervals are wide. In 7 paired CosMx patients the panel score moved in the same direction as MES in 6 of 7.
 
 **5. What the score measures on CosMx.** 77% of the FOV-level score variance is explained by six cell-type
@@ -188,6 +188,7 @@ including placebo. It cannot be used to choose between drugs.
 config/config.yaml           paths, seeds, CV and score settings, pre-specified baselines
 src/ucscore/                 parsing, pseudo-bulk, scores (rank, k-TSP, elastic net), CV, metrics
 workflow/Snakefile           end-to-end pipeline
+workflow/fetch_bulk_data.sh  download + checksum GSE73661 (enough for the data-dependent tests)
 workflow/scripts/            01 ingest bulk · 02 ingest scRNA/CosMx · 03 A bulk · 04 A transfer · 05 B · 06 C · 07 external
 tests/                       unit tests (scores, leakage, metrics) and metadata schema checks
 results/{A,B,C,external}/    aggregated tables (CSV) and figures; no expression data
@@ -206,6 +207,19 @@ snakemake -s workflow/Snakefile -c 4
 pytest
 ```
 
+A plain `snakemake` run rebuilds any missing derived file (each rule declares all of its inputs, outputs,
+script, `ucscore` modules and config).
+
+**Data-dependent tests from a clean clone.** Without data, `pytest` gives `6 passed, 2 skipped`: the two
+schema checks in `tests/test_bulk_metadata.py` need the harmonised GSE73661 sample table. To run them
+(about 95 MB download, no scRNA/CosMx needed):
+
+```bash
+bash workflow/fetch_bulk_data.sh                    # GSE73661 from GEO
+snakemake -s workflow/Snakefile -c 1 bulk_data      # data/derived/bulk_{expr,samples}.parquet
+pytest                                              # expected: 8 passed
+```
+
 Runtime on 4 cores: about 15 minutes end to end (`snakemake -F`), mostly the repeated CV and the permutation test in B.
 
 ## Limitations
@@ -214,7 +228,8 @@ Runtime on 4 cores: about 15 minutes end to end (`snakemake -F`), mostly the rep
   severity validation uses total Mayo and histology, which caps the attainable C-index.
 * All three bulk cohorts are Affymetrix; transfer to RNA-seq bulk is untested.
 * Processed GEO matrices are used (RMA, log2); CEL files are not re-processed (ADR 0005).
-* scRNA: 9 UC biopsies, 4 severe, neutrophils lost. CosMx: 11 UC patients, one slide.
+* scRNA: 21 biopsies from 12 people; 13 UC biopsies from 8 patients (9 `Severity_0_1`, 4 `Severity_2_3`)
+  plus 8 control biopsies; neutrophils lost. CosMx: 11 UC patients, one slide.
 * CosMx responders and non-responders differ in prior anti-TNF exposure (6/6 NR vs 2/5 R, Mennillo
   Suppl. Table 1, transcribed in `docs/data.md`), so R vs NR contrasts in C are confounded.
 * MES is a noisy label; histology (Geboes) and UCEIS are not available in the public metadata.
